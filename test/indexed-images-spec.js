@@ -150,3 +150,56 @@ fs.readdir(__dirname + "/in/", function (err, files) {
     });
   });
 });
+
+test("writes grayscale and RGB transparency values at the correct offsets", function (t) {
+  for (const transColor of [[42], [17, 83, 201]]) {
+    const colorType = transColor.length === 1 ? 0 : 2;
+    const image = {
+      width: 1,
+      height: 1,
+      data: Buffer.from(transColor),
+      transColor,
+    };
+    const encoded = PNG.sync.write(image, {
+      colorType,
+      inputColorType: colorType,
+    });
+    const decoded = PNG.sync.read(encoded);
+    t.deepEqual(decoded.transColor, transColor);
+    t.equal(decoded.data[3], 0);
+  }
+  t.end();
+});
+
+test("keepIndexed leaves non-indexed images unchanged", function (t) {
+  const data = Buffer.from([1, 2, 3, 255]);
+  const encoded = PNG.sync.write({ width: 1, height: 1, data });
+  t.deepEqual(PNG.sync.read(encoded, { keepIndexed: true }).data, data);
+  t.end();
+});
+
+test("async keepIndexed preserves a palette with transparency and padded rows", function (t) {
+  const palette = [
+    [10, 20, 30, 0],
+    [40, 50, 60, 255],
+  ];
+  const data = Buffer.from([1, 0, 1, 0, 1, 0]);
+  const image = new PNG({
+    width: 3,
+    height: 2,
+    colorType: 3,
+    inputColorType: 3,
+    bitDepth: 1,
+  });
+  image.palette = palette;
+  image.data = data;
+  image.on("error", t.fail.bind(t));
+  const decoded = new PNG({ keepIndexed: true });
+  decoded.on("error", t.fail.bind(t));
+  decoded.on("parsed", function (pixels) {
+    t.deepEqual(pixels, data);
+    t.deepEqual(decoded.palette, palette);
+    t.end();
+  });
+  image.pack().pipe(decoded);
+});

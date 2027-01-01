@@ -1,0 +1,36 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test_on_node:
+    name: Test
+    strategy:
+      matrix:
+        node: [22.x, 26.x]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          # Install Puppeteer's pinned Chromium with Node 22 on both jobs.
+          node-version: 22.x
+      - name: Install Packages
+        run: yarn
+      - uses: actions/setup-node@v3
+        if: matrix.node != '22.x'
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Test
+        run: yarn test
+      - if: matrix.node == '22.x'
+        name: Codecov
+        run: yarn coverage
+      - if: matrix.node == '22.x'
+        uses: codecov/codecov-action@v3
