@@ -5,6 +5,7 @@ const URL = "http://localhost:8000";
 puppeteer
   .launch({
     headless: true,
+    pipe: true,
     args: ["--no-sandbox", "--disable-setuid-sandbox"],
   })
   .then(async (browser) => {
