@@ -33,6 +33,9 @@
     "node": ">=22.0.0"
   },
   "main": "./lib/png.js",
+  "browser": {
+    "./lib/sync-inflate.js": "./lib/sync-inflate-browser.js"
+  },
   "directories": {
     "lib": "lib",
     "example": "examples",
