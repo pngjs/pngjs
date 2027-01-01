@@ -2,21 +2,11 @@ const closeServer = require("./http-server");
 const puppeteer = require("puppeteer");
 const URL = "http://localhost:8000";
 
-async function launchBrowser() {
-  const options = {
+puppeteer
+  .launch({
     headless: true,
     args: ["--no-sandbox", "--disable-setuid-sandbox"],
-  };
-  try {
-    return await puppeteer.launch(options);
-  } catch (error) {
-    if (!(error instanceof puppeteer.TimeoutError)) throw error;
-    console.warn("Chrome launch timed out. Retrying once with browser logs.");
-    return puppeteer.launch({ ...options, dumpio: true });
-  }
-}
-
-launchBrowser()
+  })
   .then(async (browser) => {
     const page = await browser.newPage();
     await page.goto(URL, { waitUntil: "networkidle0" });
