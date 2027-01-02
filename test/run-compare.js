@@ -1,6 +1,6 @@
 const closeServer = require("./http-server");
 const puppeteer = require("puppeteer");
-const URL = "http://localhost:8000";
+const TEST_URL = "http://localhost:8000";
 
 puppeteer
   .launch({
@@ -9,12 +9,11 @@ puppeteer
   })
   .then(async (browser) => {
     const page = await browser.newPage();
-    await page.goto(URL, { waitUntil: "networkidle0" });
+    await page.goto(TEST_URL, { waitUntil: "networkidle0" });
     const results = await page.evaluate(() => {
-      /* global window:false */
       try {
-        if (window.isFinished && window.isFinished()) {
-          return window.results;
+        if (globalThis.isFinished && globalThis.isFinished()) {
+          return globalThis.results;
         }
       } catch (err) {
         console.log("Failed", err);
