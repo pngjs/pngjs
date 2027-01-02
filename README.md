@@ -6,17 +6,16 @@ Simple PNG encoder/decoder for Node.js with no dependencies.
 
 Based on the original [pngjs](https://github.com/niegowski/node-pngjs) with the follow enhancements.
 
-- Support for reading 1,2,4 & 16 bit files
-- Support for reading interlace files
-- Support for reading `tTRNS` transparent colours
-- Support for writing colortype 0 (grayscale), colortype 2 (RGB), colortype 4 (grayscale alpha) and colortype 6 (RGBA)
+- Support for reading and writing 1, 2, 4, 8 & 16 bit files
+- Support for reading interlaced files
+- Support for reading `PLTE` palettes and `tRNS` transparent colours
+- Support for writing colortype 0 (grayscale), colortype 2 (RGB), colortype 3 (indexed), colortype 4 (grayscale alpha) and colortype 6 (RGBA)
 - Sync interface as well as async
 - API compatible with pngjs and node-pngjs
 
 Known lack of support for:
 
 - Extended PNG e.g. Animation
-- Writing in colortype 3 (indexed color)
 
 # Table of Contents
 
@@ -116,19 +115,38 @@ As input any color type is accepted (grayscale, rgb, palette, grayscale with alp
 
 - `width` - use this with `height` if you want to create png from scratch
 - `height` - as above
+- `maxPixels` - maximum width times height accepted by both `PNG.sync.read` and the streaming parser (default 2,147,483,647). Set a positive safe integer to raise the limit for larger images or lower it to suit your memory budget. The limit applies to pixels, not bytes.
 - `checkCRC` - whether parser should be strict about checksums in source stream (default: `true`)
 - `deflateChunkSize` - chunk size used for deflating data chunks, this should be power of 2 and must not be less than 256 and more than 32\*1024 (default: 32 kB)
 - `deflateLevel` - compression level for deflate (default: 9)
 - `deflateStrategy` - compression strategy for deflate (default: 3)
 - `deflateFactory` - deflate stream factory (default: `zlib.createDeflate`)
 - `filterType` - png filtering method for scanlines (default: -1 => auto, accepts array of numbers 0-4)
-- `colorType` - the output colorType - see constants. 0 = grayscale, no alpha, 2 = color, no alpha, 4 = grayscale & alpha, 6 = color & alpha. Default currently 6, but in the future may calculate best mode.
+- `colorType` - the output colorType - see constants. 0 = grayscale, no alpha, 2 = color, no alpha, 3 = indexed, 4 = grayscale & alpha, 6 = color & alpha. Default currently 6, but in the future may calculate best mode.
 - `inputColorType` - the input colorType - see constants. Default is 6 (RGBA)
-- `bitDepth` - the bitDepth of the output, 8 or 16 bits. Input data is expected to have this bit depth.
+- `bitDepth` - the bitDepth of the output, 8 or 16 bits for non-indexed images. For indexed output, use 1, 2, 4 or 8 bits and supply one byte per palette index.
   16 bit data is expected in the system endianness (Default: 8)
 - `inputHasAlpha` - whether the input bitmap has 4 bytes per pixel (rgb and alpha) or 3 (rgb - no alpha).
 - `bgColor` - an object containing red, green, and blue values between 0 and 255
   that is used when packing a PNG if alpha is not to be included (default: 255,255,255)
+- `keepIndexed` - default `false` (indexed images are expanded to RGBA). Set to
+  `true` to keep the pixel data indexed. 1-, 2- and 4-bit data is unpacked into
+  one byte per pixel. Other color types are unaffected.
+
+To rewrite a palette image without converting its pixels to RGBA, keep its
+palette and pass both color types explicitly.
+
+```js
+const image = PNG.sync.read(input, { keepIndexed: true });
+const output = PNG.sync.write(image, {
+  colorType: 3,
+  inputColorType: 3,
+  bitDepth: image.depth,
+});
+```
+
+For a new indexed image, set `image.palette` to an array of
+`[red, green, blue, alpha]` entries. Each component ranges from 0 to 255.
 
 ### Event "metadata"
 
