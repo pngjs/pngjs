@@ -5,7 +5,7 @@ const { PNG } = require("../lib/png");
 
 function idatLengths(buffer) {
   const lengths = [];
-  for (let offset = 8; offset < buffer.length; ) {
+  for (let offset = 8; offset < buffer.length;) {
     const length = buffer.readUInt32BE(offset);
     if (buffer.toString("ascii", offset + 4, offset + 8) === "IDAT") {
       lengths.push(length);
