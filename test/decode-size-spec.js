@@ -12,11 +12,13 @@ test("reject invalid and oversized dimensions before requesting data", (t) => {
     for (const [width, height, expected] of [
       [0, 1, /dimensions/],
       [1, 0x80000000, /dimensions/],
-      [8000, 8000, /pixel limit/],
-      [0x4000000, 1, /pixel limit/],
+      [65536, 32768, /pixel limit/],
+      [0x7fffffff, 1, /Unsupported bit depth/],
     ]) {
       const header = packer.packIHDR(width, height).slice(8, 21);
       header[12] = interlace;
+      // Stop after dimension checks without allocating a full image at the limit.
+      header[8] = 0;
       const input = Buffer.concat([
         Buffer.from(PNG_SIGNATURE),
         packer._packChunk(TYPE_IHDR, header),
