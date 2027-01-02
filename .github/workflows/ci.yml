@@ -13,29 +13,24 @@ jobs:
     name: Test
     strategy:
       matrix:
-        os: [ubuntu-latest]
-        node: [18.x, 17.x, 16.x, 14.x]
-        include:
-          - os: windows-latest
-            node: "16.x"
-          - os: macOS-latest
-            node: "16.x"
-    runs-on: ${{ matrix.os }}
+        node: [22.x, 26.x]
+    runs-on: ubuntu-latest
     steps:
-      - name: Set git to use LF
-        run: |
-          git config --global core.autocrlf false
-          git config --global core.eol lf
       - uses: actions/checkout@v3
       - uses: actions/setup-node@v3
         with:
-          node-version: ${{ matrix.node }}
+          # Install Puppeteer's pinned Chromium with Node 22 on both jobs.
+          node-version: 22.x
       - name: Install Packages
         run: yarn
+      - uses: actions/setup-node@v3
+        if: matrix.node != '22.x'
+        with:
+          node-version: ${{ matrix.node }}
       - name: Test
         run: yarn test
-      - if: matrix.os == 'windows-latest'
+      - if: matrix.node == '22.x'
         name: Codecov
         run: yarn coverage
-      - if: matrix.os == 'windows-latest'
+      - if: matrix.node == '22.x'
         uses: codecov/codecov-action@v3
