@@ -30,6 +30,9 @@ jobs:
       - name: Test
         run: yarn test
       - if: matrix.node == '22.x'
+        name: Check release tarball permissions
+        run: yarn pack:release
+      - if: matrix.node == '22.x'
         name: Codecov
         run: yarn coverage
       - if: matrix.node == '22.x'

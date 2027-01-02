@@ -4,3 +4,4 @@ coverage
 examples/*.png
 browser\.js
 .nyc_output
+pngjs-*.tgz

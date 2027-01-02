@@ -46,6 +46,7 @@
     "lib/"
   ],
   "scripts": {
+    "pack:release": "yarn build && archive=$(npm pack --silent) && sh test/check-package.sh \"$archive\" && echo \"$archive\"",
     "build": "yarn prepublish",
     "prepublish": "yarn browserify",
     "browserify": "browserify lib/png.js --standalone png > browser.js",
