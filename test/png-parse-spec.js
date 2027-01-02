@@ -377,13 +377,44 @@ test("should set alpha=true in metadata for images with tRNS chunk", function (t
     });
 });
 
-test("should set the pHYs header in metadata for images with a pHYs chunk", function (t) {
-  fs.createReadStream(path.join(__dirname, "in", "cdfn2c08.png"))
-    .pipe(new PNG())
-    .on("metadata", function (metadata) {
-      t.ok(metadata.physical, "Image should have a pHys header");
-      t.end();
+for (const [file, expected] of [
+  ["in/cdfn2c08.png", { x: 1, y: 4, unit: 0 }],
+  ["png-parse-data/physical.png", { x: 3780, y: 7560, unit: 1 }],
+  ["in/basn2c08.png", undefined],
+]) {
+  test("pHYs metadata for " + file, function (t) {
+    const data = fs.readFileSync(path.join(__dirname, file));
+    t.plan(4);
+    t.deepEqual(PNG.sync.read(data).physical, expected, "sync result");
+    new PNG()
+      .on("metadata", function (metadata) {
+        t.deepEqual(metadata.physical, expected, "metadata event");
+      })
+      .parse(data, function (err, png) {
+        t.error(err);
+        t.deepEqual(png && png.physical, expected, "parse callback");
+      });
+  });
+}
+
+test("reject invalid pHYs chunk lengths", function (t) {
+  const Packer = require("../lib/packer");
+  const { TYPE_pHYs } = require("../lib/constants");
+  const packer = new Packer({});
+  const data = PNG.sync.write({ width: 1, height: 1, data: Buffer.alloc(4) });
+  const offset = data.indexOf("IDAT") - 4;
+  t.plan(4);
+  for (const size of [8, 10]) {
+    const image = Buffer.concat([
+      data.slice(0, offset),
+      packer._packChunk(TYPE_pHYs, Buffer.alloc(size)),
+      data.slice(offset),
+    ]);
+    t.throws(() => PNG.sync.read(image), /Invalid pHYs chunk length/);
+    new PNG().parse(image, (err) => {
+      t.match(err && err.message, /Invalid pHYs chunk length/);
     });
+  }
 });
 
 test("Should parse with low highWaterMark", function (t) {

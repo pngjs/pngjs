@@ -159,6 +159,12 @@ Image's header has been parsed, metadata contains this information:
 - `color` image is not grayscale
 - `alpha` image contains alpha channel
 - `interlace` image is interlaced
+- `physical` is present when the PNG contains a pHYs chunk. It contains
+  `{ x, y, unit }`, where `x` and `y` are the horizontal and vertical pixel
+  densities. A `unit` of `1` means pixels per metre. A `unit` of `0` means
+  the unit is unknown and only the pixel aspect ratio is specified.
+  This property is also available on the PNG instance returned to the
+  `parse` callback and on the result of `PNG.sync.read()`.
 
 ### Event: "parsed"
 
