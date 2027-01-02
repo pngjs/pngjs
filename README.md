@@ -118,6 +118,7 @@ As input any color type is accepted (grayscale, rgb, palette, grayscale with alp
 - `height` - as above
 - `checkCRC` - whether parser should be strict about checksums in source stream (default: `true`)
 - `deflateChunkSize` - chunk size used for deflating data chunks, this should be power of 2 and must not be less than 256 and more than 32\*1024 (default: 32 kB)
+- `maximumDataChunkSize` - maximum compressed bytes per IDAT chunk, excluding the 12 bytes of chunk overhead. Use a positive safe integer (for example, `32768` for 32 KiB) or `-1` for no additional limit (default). This splits compressed output without changing zlib's `deflateChunkSize`. The sync encoder splits the entire compressed stream. The async encoder splits each buffer from zlib separately, so chunk boundaries can differ.
 - `deflateLevel` - compression level for deflate (default: 9)
 - `deflateStrategy` - compression strategy for deflate (default: 3)
 - `deflateFactory` - deflate stream factory (default: `zlib.createDeflate`)
