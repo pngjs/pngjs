@@ -137,3 +137,16 @@ test("packing emits RangeError without emitting data for invalid deflateLevel", 
     t.end();
   });
 });
+
+test("packing emits an error before writing data for invalid filterType", (t) => {
+  const png = new PNG({ width: 1, height: 1, filterType: [1, 5] });
+
+  png
+    .pack()
+    .on("data", () => t.fail("unexpected data"))
+    .on("end", () => t.fail("unexpected end"))
+    .on("error", (err) => {
+      t.equal(err.message, "unrecognised filter types");
+      t.end();
+    });
+});
