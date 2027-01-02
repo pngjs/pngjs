@@ -67,13 +67,23 @@ test("packs a stream with an array of filter types", function (t) {
     .on("data", (chunk) => chunks.push(chunk))
     .on("error", t.end)
     .on("end", function () {
-      t.deepEqual(PNG.sync.read(Buffer.concat(chunks)).data, source.data);
+      let buffer = Buffer.concat(chunks);
+      t.deepEqual(usedFilterTypes(buffer), [1, 4], "uses both Sub and Paeth");
+      t.deepEqual(PNG.sync.read(buffer).data, source.data);
       t.end();
     });
 });
 
 test("rejects filter types that do not exist", function (t) {
-  for (let filterType of [5, [], [1, 5], [-1], "1"]) {
+  for (let filterType of [
+    5,
+    [],
+    [1, 5],
+    [-1],
+    "1",
+    new Array(1),
+    [1].concat(new Array(1), 4),
+  ]) {
     t.throws(
       () => PNG.sync.write(source, { filterType }),
       /unrecognised filter types/,
