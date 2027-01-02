@@ -85,3 +85,55 @@ test("packing a PNG without pixel data still emits an error", (t) => {
   });
   png.pack();
 });
+
+test("packing emits error without emitting data when deflateFactory throws", (t) => {
+  const expected = new Error("deflate init failed");
+  const png = new PNG({
+    width: 1,
+    height: 1,
+    deflateFactory: () => {
+      throw expected;
+    },
+  });
+
+  let dataEvents = 0;
+  let receivedError = null;
+  png.on("data", () => {
+    dataEvents++;
+  });
+  png.on("error", (err) => {
+    receivedError = err;
+  });
+
+  png.pack();
+
+  setImmediate(() => {
+    t.equal(receivedError, expected, "error listener receives thrown error");
+    t.equal(dataEvents, 0, "no data emitted before deflate init fails");
+    t.end();
+  });
+});
+
+test("packing emits RangeError without emitting data for invalid deflateLevel", (t) => {
+  const png = new PNG({ width: 1, height: 1, deflateLevel: 10 });
+
+  let dataEvents = 0;
+  let receivedError = null;
+  png.on("data", () => {
+    dataEvents++;
+  });
+  png.on("error", (err) => {
+    receivedError = err;
+  });
+
+  png.pack();
+
+  setImmediate(() => {
+    t.ok(
+      receivedError instanceof RangeError,
+      "error listener receives RangeError"
+    );
+    t.equal(dataEvents, 0, "no data emitted for invalid deflateLevel");
+    t.end();
+  });
+});
