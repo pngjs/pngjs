@@ -70,7 +70,7 @@
     "nyc": "15.1.0",
     "oxfmt": "0.85.0",
     "oxlint": "1.100.0",
-    "puppeteer": "19.7.1",
+    "puppeteer": "26.3.0",
     "serve-static": "1.16.0",
     "tap-dot": "2.0.0",
     "tape": "5.6.6"
