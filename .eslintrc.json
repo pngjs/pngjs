@@ -1,6 +1,6 @@
 {
   "parserOptions": { "ecmaVersion": 2018 },
-  "extends": ["eslint:recommended", "prettier"],
+  "extends": "eslint:recommended",
   "env": {
     "node": true,
     "es6": true
