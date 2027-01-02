@@ -115,6 +115,7 @@ As input any color type is accepted (grayscale, rgb, palette, grayscale with alp
 
 - `width` - use this with `height` if you want to create png from scratch
 - `height` - as above
+- `maxPixels` - maximum width times height accepted by both `PNG.sync.read` and the streaming parser (default 33,554,432). Set a positive safe integer to raise the limit for larger images or lower it to suit your memory budget. The limit applies to pixels, not bytes.
 - `checkCRC` - whether parser should be strict about checksums in source stream (default: `true`)
 - `deflateChunkSize` - chunk size used for deflating data chunks, this should be power of 2 and must not be less than 256 and more than 32\*1024 (default: 32 kB)
 - `deflateLevel` - compression level for deflate (default: 9)
