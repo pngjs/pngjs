@@ -31,22 +31,34 @@ Known lack of support for:
 
 # Comparison Table
 
-| Name          | Forked From | Sync | Async | 16 Bit | 1/2/4 Bit | Interlace | Gamma  | Encodes | Tested |
-| ------------- | ----------- | ---- | ----- | ------ | --------- | --------- | ------ | ------- | ------ |
-| pngjs         |             | Yes  | Yes   | Yes    | Yes       | Yes       | Yes    | Yes     | Yes    |
-| node-png      | pngjs       | No   | Yes   | No     | No        | No        | Hidden | Yes     | Manual |
-| png-coder     | pngjs       | No   | Yes   | Yes    | No        | No        | Hidden | Yes     | Manual |
-| pngparse      |             | No   | Yes   | No     | Yes       | No        | No     | No      | Yes    |
-| pngparse-sync | pngparse    | Yes  | No    | No     | Yes       | No        | No     | No      | Yes    |
-| png-async     |             | No   | Yes   | No     | No        | No        | No     | Yes     | Yes    |
-| png-js        |             | No   | Yes   | No     | No        | No        | No     | No      | No     |
+Selected Node.js PNG libraries with an npm release in the past five years,
+as of January 2027. Bit depths and interlacing refer to decoding. Gamma means
+the decoder exposes the `gAMA` value. APNG means it can decode animation frames.
 
-Native C++ node decoders:
+| Name                | Forked from | Sync | Async | 16 bit | 1/2/4 bit | Interlace | Gamma | Encodes | APNG |
+| ------------------- | ----------- | ---- | ----- | ------ | --------- | --------- | ----- | ------- | ---- |
+| [pngjs]             | —           | Yes  | Yes   | Yes    | Yes       | Yes       | Yes   | Yes     | No   |
+| [png-js]            | —           | Yes  | Yes   | Yes    | Yes       | Yes       | No    | No      | No   |
+| [fast-png]          | —           | Yes  | No    | Yes    | Yes       | Yes       | No    | Yes     | Yes  |
+| [@react-pdf/png-js] | png-js      | No   | Yes   | No     | No        | Yes       | No    | No      | No   |
+| [@jsquash/png]      | —           | No   | Yes   | Yes    | Yes       | Yes       | No    | Yes     | No   |
+| [@jimp/pngjs]       | pngjs       | Yes  | Yes   | Yes    | Yes       | Yes       | Yes   | Yes     | Yes  |
+| [@stacksjs/ts-png]  | —           | Yes  | Yes   | Yes    | Yes       | Yes       | Yes   | Yes     | No   |
+| [@lvcabral/upng]    | upng-js     | Yes  | No    | Yes    | Yes       | Yes       | Yes   | Yes     | Yes  |
 
-- png
-- png-sync (sync version of above)
-- pixel-png
-- png-img
+[pngjs]: https://www.npmjs.com/package/pngjs
+[png-js]: https://www.npmjs.com/package/png-js
+[fast-png]: https://www.npmjs.com/package/fast-png
+[@react-pdf/png-js]: https://www.npmjs.com/package/@react-pdf/png-js
+[@jsquash/png]: https://www.npmjs.com/package/@jsquash/png
+[@jimp/pngjs]: https://www.npmjs.com/package/@jimp/pngjs
+[@stacksjs/ts-png]: https://www.npmjs.com/package/@stacksjs/ts-png
+[@lvcabral/upng]: https://www.npmjs.com/package/@lvcabral/upng
+
+For synchronous decoding, `png-js` returns raw pixels via `decodePixelsSync()`.
+Its standalone browser script also supports APNG.
+
+Native C++ decoder for Node.js: [png-img](https://www.npmjs.com/package/png-img).
 
 # Tests
 
