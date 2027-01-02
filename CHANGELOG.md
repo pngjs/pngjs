@@ -1,5 +1,27 @@
 # Changelog
 
+### 8.0.0 - 02/01/2027
+
+#### Breaking changes
+
+- Node.js 22 or later is required.
+- Both sync and streaming reads now limit images to 2,147,483,647 pixels by default. Set `maxPixels` to raise or lower the limit.
+- Reads now reject invalid chunk types, malformed `pHYs` lengths and incorrect `tRNS` lengths for grayscale and RGB images. Sync reads also reject missing or invalid compressed data and images that decompress to too few or too many bytes.
+- When writing images with alpha, `inputHasAlpha: false` now treats input as RGB and adds opaque alpha. For RGBA input, omit this option or set it to `true`.
+
+#### New features
+
+- Write indexed PNGs at 1, 2, 4 or 8 bits per pixel with an RGBA palette. Read with `keepIndexed: true` to preserve the palette and get one byte per index. The default remains RGBA.
+- Read pixel density or aspect ratio from the `physical` property when a PNG contains a `pHYs` chunk.
+- Set `maximumDataChunkSize` to limit the compressed bytes in each `IDAT` chunk when writing.
+
+#### Fixes
+
+- Call `pack()` repeatedly on the same PNG instance, including after editing its pixels.
+- Respect buffer offsets when writing 16-bit images and write transparent colours correctly for grayscale and RGB images.
+- Report async decoding errors once and preserve the original error on sync reads.
+- Reduce memory use when decoding large images or creating many unused PNGs. Fix `bitblt` and `adjustGamma` for pixel offsets of 2 GiB and above.
+
 ### 7.0.0 - 19/02/2023
 
 - BREAKING - Drop support for node 12 (Though nothing incompatible in this release yet)
